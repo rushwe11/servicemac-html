@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceMac | Fintech Portal</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; overflow-x: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 10px; }
+        .animate-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .login-gradient { background: radial-gradient(circle at top right, #1e3a8a, #0D0F12 50%); }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0D0F12',
+                        darkSurface: '#1C1E22',
+                        brandBlue: '#3B82F6',
+                        shark: { 50: '#f6f7f9', 900: '#0D0F12', 800: '#1C1E22', 700: '#2D3139', 600: '#374151' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-darkBg text-slate-900 dark:text-slate-100 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Shared Components ---
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            useEffect(() => { if (window.lucide) lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        const App = () => {
+            // Auth & Theme State
+            const [user, setUser] = useState(null);
+            const [isDark, setIsDark] = useState(true);
+            const [activeTab, setActiveTab] = useState('portfolio');
+            const [showProfile, setShowProfile] = useState(false);
+            const profileRef = useRef(null);
+
+            // Data State (CRUD)
+            const [loans, setLoans] = useState([
+                { id: 'LN-9902', borrower: 'Alaric Saltzman', balance: 425000, status: 'Active', type: 'Conventional' },
+                { id: 'LN-4431', borrower: 'Elena Gilbert', balance: 210000, status: 'Active', type: 'FHA' },
+                { id: 'LN-1120', borrower: 'Bonnie Bennett', balance: 560000, status: 'Delinquent', type: 'VA' },
+                { id: 'LN-8832', borrower: 'Damon Salvatore', balance: 315000, status: 'Active', type: 'Conventional' }
+            ]);
+            
+            const [payments, setPayments] = useState([
+                { id: 1, loanId: 'LN-9902', amount: 2450.00, date: '2026-02-15', status: 'Processed' },
+                { id: 2, loanId: 'LN-4431', amount: 1200.50, date: '2026-02-18', status: 'Pending' }
+            ]);
+
+            const [newPay, setNewPay] = useState({ loanId: '', amount: '' });
+
+            useEffect(() => {
+                document.documentElement.classList.toggle('dark', isDark);
+            }, [isDark]);
+
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (profileRef.current && !profileRef.current.contains(e.target)) setShowProfile(false);
+                };
+                document.addEventListener("mousedown", handleClickOutside);
+                return () => document.removeEventListener("mousedown", handleClickOutside);
+            }, []);
+
+            // Handlers
+            const handleLogin = (e) => {
+                e.preventDefault();
+                setUser({ name: 'Admin User', email: 'admin@servicemac.com', role: 'Portfolio Manager' });
+            };
+
+            const handleLogout = () => { setUser(null); setShowProfile(false); };
+
+            const deleteLoan = (id) => setLoans(loans.filter(l => l.id !== id));
+
+            const addPayment = (e) => {
+                e.preventDefault();
+                if(!newPay.loanId || !newPay.amount) return;
+                const pay = {
+                    id: Date.now(),
+                    loanId: newPay.loanId,
+                    amount: parseFloat(newPay.amount),
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'Pending'
+                };
+                setPayments([pay, ...payments]);
+                setNewPay({ loanId: '', amount: '' });
+            };
+
+            const togglePaymentStatus = (id) => {
+                setPayments(payments.map(p => 
+                    p.id === id ? { ...p, status: p.status === 'Pending' ? 'Processed' : 'Pending' } : p
+                ));
+            };
+
+            // Login Screen View
+            if (!user) return (
+                <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:login-gradient p-6">
+                    <div className="w-full max-w-md bg-white dark:bg-darkSurface p-10 rounded-[32px] shadow-2xl animate-in border border-white/5">
+                        <div className="flex justify-center mb-8">
+                            <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center rotate-3 shadow-lg shadow-blue-600/20">
+                                <div className="w-6 h-6 bg-white rounded-md rotate-45"></div>
+                            </div>
+                        </div>
+                        <h2 className="text-3xl font-bold text-center mb-2 tracking-tight">Portal Access</h2>
+                        <p className="text-slate-500 text-center mb-8 text-sm">Use <span className="text-blue-500 font-mono">admin@servicemac.com</span> / <span className="text-blue-500 font-mono">password123</span></p>
+                        
+                        <form onSubmit={handleLogin} className="space-y-4">
+                            <input type="email" placeholder="Email" required defaultValue="admin@servicemac.com"
+                                className="w-full bg-gray-50 dark:bg-shark-900 border border-transparent dark:border-shark-700 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500 transition-all"/>
+                            <input type="password" placeholder="Password" required defaultValue="password123"
+                                className="w-full bg-gray-50 dark:bg-shark-900 border border-transparent dark:border-shark-700 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500 transition-all"/>
+                            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition-all shadow-xl shadow-blue-600/20">
+                                Sign In
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+
+            // Dashboard View
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    {/* Sidebar */}
+                    <aside className="w-72 border-r border-gray-200 dark:border-shark-800 p-8 flex flex-col bg-white dark:bg-darkBg">
+                        <div className="flex items-center space-x-3 mb-12">
+                            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <div className="w-4 h-4 bg-white rounded-sm rotate-45"></div>
+                            </div>
+                            <span className="text-xl font-black tracking-tighter uppercase italic">ServiceMac</span>
+                        </div>
+                        
+                        <nav className="flex-1 space-y-1">
+                            <SidebarLink icon="layout-dashboard" label="Dashboard" active={activeTab === 'dash'} onClick={() => setActiveTab('dash')} />
+                            <SidebarLink icon="briefcase" label="Loan Portfolio" active={activeTab === 'portfolio'} onClick={() => setActiveTab('portfolio')} />
+                            <SidebarLink icon="credit-card" label="Payment Queue" active={activeTab === 'payments'} onClick={() => setActiveTab('payments')} />
+                            <SidebarLink icon="file-text" label="Documents" />
+                        </nav>
+
+                        <button 
+                            onClick={() => setIsDark(!isDark)}
+                            className="mt-auto flex items-center justify-center space-x-2 p-3 rounded-xl border border-gray-200 dark:border-shark-700 hover:bg-gray-50 dark:hover:bg-shark-800 transition-colors"
+                        >
+                            <Icon name={isDark ? "sun" : "moon"} className="w-4 h-4" />
+                            <span className="text-sm font-medium">{isDark ? 'Light' : 'Dark'} Mode</span>
+                        </button>
+                    </aside>
+
+                    {/* Main Content Area */}
+                    <main className="flex-1 flex flex-col min-w-0 bg-gray-50 dark:bg-darkBg">
+                        <header className="h-20 flex items-center justify-between px-10 border-b border-gray-200 dark:border-shark-800 bg-white/50 dark:bg-darkBg/50 backdrop-blur-md z-10">
+                            <h1 className="font-bold text-lg">
+                                {activeTab === 'portfolio' ? 'Loan Management' : activeTab === 'payments' ? 'Payment Operations' : 'Dashboard'}
+                            </h1>
+                            
+                            <div className="relative" ref={profileRef}>
+                                <button 
+                                    onClick={() => setShowProfile(!showProfile)}
+                                    className="flex items-center space-x-3 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-shark-800 transition-all"
+                                >
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-bold text-xs ring-2 ring-white dark:ring-shark-900">
+                                        AU
+                                    </div>
+                                </button>
+
+                                {showProfile && (
+                                    <div className="absolute right-0 mt-3 w-64 bg-white dark:bg-shark-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-shark-700 overflow-hidden animate-in">
+                                        <div className="p-5 border-b border-gray-100 dark:border-shark-700 bg-gray-50/50 dark:bg-shark-900/50">
+                                            <p className="text-[10px] text-slate-400 font-bold tracking-widest uppercase">Logged in as</p>
+                                            <p className="font-bold text-sm truncate">{user.email}</p>
+                                        </div>
+                                        <div className="p-2">
+                                            <button onClick={handleLogout} className="w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-red-50 dark:hover:bg-red-500/10 text-red-500 text-sm font-semibold transition-colors">
+                                                <Icon name="log-out" className="w-4 h-4" /> <span>Sign Out</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto custom-scrollbar p-10">
+                            {activeTab === 'portfolio' && (
+                                <div className="space-y-6 animate-in">
+                                    <div className="grid grid-cols-3 gap-6">
+                                        <StatCard label="Total Portfolio" value="$1.2B" sub="↑ 2.4%" />
+                                        <StatCard label="Avg Rate" value="3.85%" color="text-blue-500" />
+                                        <StatCard label="Active Files" value={loans.length} />
+                                    </div>
+
+                                    <div className="bg-white dark:bg-darkSurface rounded-[24px] border border-gray-200 dark:border-shark-800 overflow-hidden shadow-sm">
+                                        <table className="w-full text-left">
+                                            <thead className="bg-gray-50 dark:bg-shark-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-b border-gray-100 dark:border-shark-800">
+                                                <tr>
+                                                    <th className="px-8 py-5">Borrower</th>
+                                                    <th className="px-8 py-5">Loan ID</th>
+                                                    <th className="px-8 py-5">Balance</th>
+                                                    <th className="px-8 py-5">Status</th>
+                                                    <th className="px-8 py-5 text-right">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100 dark:divide-shark-800">
+                                                {loans.map(loan => (
+                                                    <tr key={loan.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors group">
+                                                        <td className="px-8 py-5 font-bold">{loan.borrower}</td>
+                                                        <td className="px-8 py-5 text-slate-500 text-sm">{loan.id}</td>
+                                                        <td className="px-8 py-5 font-mono">${loan.balance.toLocaleString()}</td>
+                                                        <td className="px-8 py-5">
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${loan.status === 'Active' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+                                                                {loan.status}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-8 py-5 text-right">
+                                                            <button onClick={() => deleteLoan(loan.id)} className="text-slate-400 hover:text-red-500 p-2 transition-colors">
+                                                                <Icon name="trash-2" className="w-4 h-4" />
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'payments' && (
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in">
+                                    <div className="lg:col-span-1">
+                                        <div className="bg-white dark:bg-darkSurface p-8 rounded-[28px] border border-gray-200 dark:border-shark-800 shadow-sm">
+                                            <h2 className="text-xl font-bold mb-6">Post Payment</h2>
+                                            <form onSubmit={addPayment} className="space-y-4">
+                                                <div>
+                                                    <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block tracking-widest">Select Loan</label>
+                                                    <select value={newPay.loanId} onChange={e => setNewPay({...newPay, loanId: e.target.value})}
+                                                        className="w-full bg-gray-50 dark:bg-shark-900 border border-gray-200 dark:border-shark-700 rounded-xl p-3 text-sm focus:ring-2 ring-blue-500 outline-none transition-all">
+                                                        <option value="">Choose loan...</option>
+                                                        {loans.map(l => <option key={l.id} value={l.id}>{l.id} - {l.borrower}</option>)}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] font-bold text-slate-400 uppercase mb-2 block tracking-widest">Amount</label>
+                                                    <input type="number" value={newPay.amount} onChange={e => setNewPay({...newPay, amount: e.target.value})} placeholder="0.00"
+                                                        className="w-full bg-gray-50 dark:bg-shark-900 border border-gray-200 dark:border-shark-700 rounded-xl p-3 text-sm focus:ring-2 ring-blue-500 outline-none transition-all"/>
+                                                </div>
+                                                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95">
+                                                    Process Payment
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div className="lg:col-span-2">
+                                        <div className="bg-white dark:bg-darkSurface rounded-[28px] border border-gray-200 dark:border-shark-800 overflow-hidden">
+                                            <div className="px-8 py-5 border-b border-gray-100 dark:border-shark-800">
+                                                <h3 className="font-bold text-xs uppercase text-slate-400 tracking-widest">Recent Activity</h3>
+                                            </div>
+                                            <div className="divide-y divide-gray-100 dark:divide-shark-800">
+                                                {payments.map(pay => (
+                                                    <div key={pay.id} className="px-8 py-5 flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
+                                                        <div className="flex items-center space-x-4">
+                                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${pay.status === 'Processed' ? 'bg-green-500/10 text-green-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                                                                <Icon name={pay.status === 'Processed' ? 'check' : 'clock'} className="w-5 h-5" />
+                                                            </div>
+                                                            <div>
+                                                                <p className="font-bold text-sm">{pay.loanId}</p>
+                                                                <p className="text-[10px] text-slate-500 font-medium tracking-wide uppercase">{pay.date}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-right">
+                                                            <p className="font-mono font-bold text-sm">${pay.amount.toLocaleString()}</p>
+                                                            <button onClick={() => togglePaymentStatus(pay.id)} className="text-[10px] font-bold text-blue-500 hover:underline">
+                                                                {pay.status === 'Pending' ? 'APPROVE' : 'RE-QUEUE'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'dash' && (
+                                <div className="flex flex-col items-center justify-center h-[50vh] animate-in">
+                                    <div className="w-20 h-20 bg-gray-200/50 dark:bg-shark-800 rounded-[32px] flex items-center justify-center mb-6">
+                                        <Icon name="bar-chart-3" className="w-10 h-10 text-slate-400" />
+                                    </div>
+                                    <h2 className="text-2xl font-black">Performance Metrics</h2>
+                                    <p className="text-slate-500 mt-2">Charts and aggregate data currently in development.</p>
+                                </div>
+                            )}
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const SidebarLink = ({ icon, label, active, onClick }) => (
+            <button onClick={onClick} className={`w-full flex items-center space-x-4 p-4 rounded-2xl transition-all duration-200 ${
+                active ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 font-bold' : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-shark-800'
+            }`}>
+                <Icon name={icon} />
+                <span className="text-sm">{label}</span>
+            </button>
+        );
+
+        const StatCard = ({ label, value, sub, color = "" }) => (
+            <div className="bg-white dark:bg-darkSurface p-6 rounded-[28px] border border-gray-200 dark:border-shark-800 shadow-sm">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-2">{label}</p>
+                <div className="flex items-baseline space-x-2">
+                    <h3 className={`text-3xl font-black tracking-tight ${color}`}>{value}</h3>
+                    {sub && <span className="text-[10px] font-bold text-green-500">{sub}</span>}
+                </div>
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

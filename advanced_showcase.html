@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceMac | Advanced Design Showcase</title>
+    
+    <!-- Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; overflow-x: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 10px; }
+        .animate-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Advanced Focus Ring applied globally via utility classes, but good to ensure reset mostly */
+        *:focus:not(:focus-visible) { outline: none; }
+    </style>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0D0F12',
+                        darkSurface: '#1C1E22',
+                        brandBlue: '#3B82F6',
+                        shark: { 50: '#f6f7f9', 900: '#0D0F12', 800: '#1C1E22', 700: '#2D3139', 600: '#374151' },
+                        chart: {
+                            1: '#6366F1', // indigo-500
+                            2: '#8B5CF6', // violet-500
+                            3: '#D946EF', // fuchsia-500
+                            4: '#0EA5E9', // sky-500
+                            5: '#14B8A6'  // emerald-500
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-darkBg text-slate-900 dark:text-slate-100 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Shared Components ---
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            useEffect(() => { if (window.lucide) lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        // Universal accessible focus class
+        const focusClass = "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0D0F12] focus-visible:ring-offset-white";
+
+        const App = () => {
+            const [isDark, setIsDark] = useState(true);
+            const [density, setDensity] = useState('standard'); // 'standard' | 'compact'
+            const [isLoading, setIsLoading] = useState(true);
+            const [showProfile, setShowProfile] = useState(false);
+            const profileRef = useRef(null);
+            
+            // Dummy Data
+            const [loans] = useState([
+                { id: 'LN-9902', borrower: 'Alaric Saltzman', balance: 425000.50, status: 'Active', rate: 3.25 },
+                { id: 'LN-4431', borrower: 'Elena Gilbert', balance: 210000.00, status: 'Active', rate: 4.15 },
+                { id: 'LN-1120', borrower: 'Bonnie Bennett', balance: 560000.75, status: 'Delinquent', rate: 5.50 },
+                { id: 'LN-8832', borrower: 'Damon Salvatore', balance: 315000.25, status: 'Active', rate: 3.85 },
+                { id: 'LN-5521', borrower: 'Stefan Salvatore', balance: 88500.00, status: 'Pending', rate: 4.00 },
+                { id: 'LN-7743', borrower: 'Caroline Forbes', balance: 145000.00, status: 'Active', rate: 3.45 }
+            ]);
+
+            useEffect(() => {
+                document.documentElement.classList.toggle('dark', isDark);
+            }, [isDark]);
+
+            // Simulate Data Loading for Skeletons
+            useEffect(() => {
+                const timer = setTimeout(() => setIsLoading(false), 2500);
+                return () => clearTimeout(timer);
+            }, []);
+
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (profileRef.current && !profileRef.current.contains(e.target)) setShowProfile(false);
+                };
+                document.addEventListener("mousedown", handleClickOutside);
+                return () => document.removeEventListener("mousedown", handleClickOutside);
+            }, []);
+
+            const toggleDensity = () => {
+                setDensity(prev => prev === 'standard' ? 'compact' : 'standard');
+            };
+
+            const toggleTheme = () => setIsDark(!isDark);
+
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    {/* Sidebar - z-30 (Responsive: hidden on mobile, locked left on lg) */}
+                    <aside className="hidden lg:flex w-64 border-r border-gray-200 dark:border-shark-800 p-6 flex-col bg-white dark:bg-darkBg z-30 flex-shrink-0">
+                        <div className="flex items-center space-x-3 mb-12">
+                            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <div className="w-4 h-4 bg-white rounded-sm rotate-45"></div>
+                            </div>
+                            <span className="text-xl font-black tracking-tighter uppercase italic">ServiceMac</span>
+                        </div>
+                        
+                        <nav className="flex-1 space-y-1">
+                            <SidebarLink icon="layout-dashboard" label="Dashboard" active={true} />
+                            <SidebarLink icon="briefcase" label="Portfolios" />
+                            <SidebarLink icon="bar-chart-2" label="Analytics" />
+                            <SidebarLink icon="settings" label="Settings" />
+                        </nav>
+
+                        {/* Theme Toggle Button */}
+                        <button 
+                            onClick={toggleTheme}
+                            className={`mt-auto flex items-center justify-center space-x-2 p-3 rounded-xl border border-gray-200 dark:border-shark-700 hover:bg-gray-50 dark:hover:bg-shark-800 transition-colors ${focusClass}`}
+                        >
+                            <Icon name={isDark ? "sun" : "moon"} className="w-4 h-4" />
+                            <span className="text-sm font-medium">{isDark ? 'Light' : 'Dark'} Mode</span>
+                        </button>
+                    </aside>
+
+                    {/* Main Content */}
+                    <main className="flex-1 flex flex-col min-w-0 bg-gray-50 dark:bg-darkBg relative z-0">
+                        
+                        {/* Header */}
+                        <header className="h-20 flex items-center justify-between px-6 lg:px-8 border-b border-gray-200 dark:border-shark-800 bg-white/50 dark:bg-darkBg/50 backdrop-blur-md z-20">
+                            <div className="flex items-center space-x-4">
+                                <button className={`lg:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-shark-800 ${focusClass}`}>
+                                    <Icon name="menu" />
+                                </button>
+                                <h1 className="font-bold text-xl lg:text-2xl">Overview</h1>
+                            </div>
+                            
+                            <div className="flex items-center space-x-4">
+                                {/* Density Toggle */}
+                                <button 
+                                    onClick={toggleDensity}
+                                    title={`Switch to ${density === 'standard' ? 'Compact' : 'Standard'} Density`}
+                                    className={`flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 dark:border-shark-700 hover:bg-gray-100 dark:hover:bg-shark-800 transition-colors ${focusClass}`}
+                                >
+                                    <Icon name={density === 'standard' ? "align-justify" : "align-left"} className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                                </button>
+
+                                {/* Profile Dropdown - demonstrating z-40 */}
+                                <div className="relative" ref={profileRef}>
+                                    <button 
+                                        onClick={() => setShowProfile(!showProfile)}
+                                        className={`flex items-center space-x-3 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-shark-800 transition-all ${focusClass}`}
+                                    >
+                                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-sm ring-2 ring-white dark:ring-darkBg">
+                                            JS
+                                        </div>
+                                    </button>
+
+                                    {showProfile && (
+                                        <div className="absolute right-0 mt-3 w-64 bg-white dark:bg-darkSurface rounded-2xl shadow-2xl border border-gray-200 dark:border-shark-700 overflow-hidden animate-in z-40">
+                                            <div className="p-5 border-b border-gray-100 dark:border-shark-700 bg-gray-50/50 dark:bg-shark-900/50">
+                                                <p className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Logged in as</p>
+                                                <p className="font-bold text-sm truncate">john.smith@servicemac.com</p>
+                                            </div>
+                                            <div className="p-2">
+                                                <button className={`w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-shark-800 text-sm font-semibold transition-colors ${focusClass}`}>
+                                                    <Icon name="user" className="w-4 h-4 text-slate-500" /> <span>Profile Settings</span>
+                                                </button>
+                                                <button className={`w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 text-sm font-semibold transition-colors ${focusClass}`}>
+                                                    <Icon name="log-out" className="w-4 h-4" /> <span>Sign Out</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-8 space-y-6 lg:space-y-8 animate-in relative">
+                            
+                            {/* Stats Row */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+                                {isLoading ? (
+                                    <>
+                                        <SkeletonCard />
+                                        <SkeletonCard />
+                                        <SkeletonCard />
+                                    </>
+                                ) : (
+                                    <>
+                                        <StatCard label="Total Book Value" value="$1,754,001.50" sub="↑ 2.4%" />
+                                        <StatCard label="Delinquency Rate" value="1.85%" color="text-red-500" sub="↓ 0.2%" subColor="text-green-500" />
+                                        <StatCard label="Net Yield" value="4.12%" color="text-blue-500" />
+                                    </>
+                                )}
+                            </div>
+
+                            {/* Two-Column Layout (Form/Chart + Table) */}
+                            <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+                                
+                                {/* Left Column: Chart & Form */}
+                                <div className="w-full lg:w-1/3 flex flex-col gap-6">
+                                    
+                                    {/* Data Visualization (Chart Palette Demo) */}
+                                    <div className="bg-white dark:bg-darkSurface p-6 rounded-2xl border border-gray-200 dark:border-shark-800 shadow-sm">
+                                        <h3 className="font-bold mb-6 text-sm">Portfolio Allocation</h3>
+                                        {isLoading ? (
+                                            <div className="animate-pulse bg-gray-200 dark:bg-shark-800 h-4 rounded-full w-full mb-6"></div>
+                                        ) : (
+                                            <div className="flex h-4 rounded-full overflow-hidden mb-6 shadow-inner">
+                                                <div className="bg-chart-1 w-[45%]" title="Conventional"></div>
+                                                <div className="bg-chart-2 w-[25%]" title="FHA"></div>
+                                                <div className="bg-chart-3 w-[15%]" title="VA"></div>
+                                                <div className="bg-chart-4 w-[10%]" title="Jumbo"></div>
+                                                <div className="bg-chart-5 w-[5%]" title="USDA"></div>
+                                            </div>
+                                        )}
+                                        
+                                        <div className="space-y-3">
+                                            <LegendItem color="bg-chart-1" label="Conventional" value="45%" loading={isLoading} />
+                                            <LegendItem color="bg-chart-2" label="FHA" value="25%" loading={isLoading} />
+                                            <LegendItem color="bg-chart-3" label="VA" value="15%" loading={isLoading} />
+                                            <LegendItem color="bg-chart-4" label="Jumbo" value="10%" loading={isLoading} />
+                                            <LegendItem color="bg-chart-5" label="USDA" value="5%" loading={isLoading} />
+                                        </div>
+                                    </div>
+
+                                    {/* Advanced Form / Panel */}
+                                    <div className="bg-white dark:bg-darkSurface p-6 rounded-2xl border border-gray-200 dark:border-shark-800 shadow-sm">
+                                        <h3 className="font-bold mb-6 text-sm">Quick Action</h3>
+                                        <form className="space-y-4" onSubmit={e => e.preventDefault()}>
+                                            <div>
+                                                <label className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider mb-2 block">Transfer Amount</label>
+                                                <div className="relative">
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-mono font-bold">$</span>
+                                                    <input 
+                                                        type="text" 
+                                                        disabled={isLoading}
+                                                        placeholder="0.00" 
+                                                        className={`w-full bg-gray-50 dark:bg-shark-900 border border-gray-200 dark:border-shark-700 pl-8 pr-3 py-2.5 rounded-lg text-sm font-medium tabular-nums focus:ring-2 ring-blue-500 outline-none transition-all disabled:opacity-50 ${focusClass}`}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <button 
+                                                disabled={isLoading}
+                                                className={`w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 ${focusClass}`}
+                                            >
+                                                Initiate Transfer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                {/* Right Column: Data Table with Sticky Header (z-10) and Tabular Nums */}
+                                <div className="w-full lg:w-2/3 flex flex-col h-full min-h-[400px]">
+                                    <div className={`bg-white dark:bg-darkSurface border border-gray-200 dark:border-shark-800 shadow-sm flex flex-col relative ${density === 'standard' ? 'rounded-2xl' : 'rounded-xl'}`}>
+                                        
+                                        {/* Table Header Wrapper for sticky */}
+                                        <div className="overflow-x-auto w-full custom-scrollbar rounded-inherit">
+                                            <table className="w-full text-left whitespace-nowrap">
+                                                <thead className="bg-gray-50/90 dark:bg-shark-800/90 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sticky top-0 z-10 border-b border-gray-200 dark:border-shark-700">
+                                                    <tr>
+                                                        <th className={`px-6 ${density === 'standard' ? 'py-4' : 'py-2'}`}>Borrower</th>
+                                                        <th className={`px-6 ${density === 'standard' ? 'py-4' : 'py-2'}`}>Loan ID</th>
+                                                        <th className={`px-6 text-right ${density === 'standard' ? 'py-4' : 'py-2'}`}>Balance</th>
+                                                        <th className={`px-6 text-right ${density === 'standard' ? 'py-4' : 'py-2'}`}>Rate</th>
+                                                        <th className={`px-6 ${density === 'standard' ? 'py-4' : 'py-2'}`}>Status</th>
+                                                        <th className={`px-6 ${density === 'standard' ? 'py-4' : 'py-2'}`}></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-gray-100 dark:divide-shark-800/50">
+                                                    {isLoading ? (
+                                                        [...Array(6)].map((_, i) => <TableRowSkeleton key={i} density={density} />)
+                                                    ) : (
+                                                        loans.map((loan, idx) => (
+                                                            <tr key={loan.id} className="hover:bg-gray-50/70 dark:hover:bg-white/5 transition-colors group">
+                                                                <td className={`px-6 font-medium ${density === 'standard' ? 'py-4 text-sm' : 'py-2 text-xs'}`}>
+                                                                    {loan.borrower}
+                                                                </td>
+                                                                
+                                                                <td className={`px-6 font-mono font-bold text-slate-500 dark:text-slate-400 ${density === 'standard' ? 'py-4 text-sm' : 'py-2 text-xs'}`}>
+                                                                    {loan.id}
+                                                                </td>
+                                                                
+                                                                {/* Tabular Nums applied here for perfect decimal alignment */}
+                                                                <td className={`px-6 font-medium tabular-nums text-right ${density === 'standard' ? 'py-4 text-sm' : 'py-2 text-xs'}`}>
+                                                                    ${loan.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                </td>
+                                                                
+                                                                <td className={`px-6 font-medium tabular-nums text-right ${density === 'standard' ? 'py-4 text-sm' : 'py-2 text-xs'}`}>
+                                                                    {loan.rate.toFixed(2)}%
+                                                                </td>
+                                                                
+                                                                <td className={`px-6 ${density === 'standard' ? 'py-4' : 'py-2'}`}>
+                                                                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase inline-block ${
+                                                                        loan.status === 'Active' ? 'bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400' : 
+                                                                        loan.status === 'Pending' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-500' :
+                                                                        'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400'
+                                                                    }`}>
+                                                                        {loan.status}
+                                                                    </span>
+                                                                </td>
+
+                                                                <td className={`px-6 text-right ${density === 'standard' ? 'py-4' : 'py-2'}`}>
+                                                                    <button className={`text-slate-400 hover:text-brandBlue p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-shark-700 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 ${focusClass}`}>
+                                                                        <Icon name="more-horizontal" className="w-4 h-4" />
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        ))
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {/* End Table */}
+
+                                    </div>
+                                </div>
+                                {/* End Right Column */}
+
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        // --- Subcomponents ---
+
+        const SidebarLink = ({ icon, label, active }) => (
+            <button className={`w-full flex items-center space-x-4 p-3 rounded-xl transition-all duration-200 ${
+                active 
+                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-600/10 dark:text-blue-400 font-bold' 
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-shark-800 font-medium'
+            } ${focusClass}`}>
+                <Icon name={icon} className="w-5 h-5 flex-shrink-0" />
+                <span className="text-sm">{label}</span>
+            </button>
+        );
+
+        const StatCard = ({ label, value, sub, color = "text-slate-900 dark:text-white", subColor = "text-green-600 dark:text-green-400" }) => (
+            <div className="bg-white dark:bg-darkSurface p-5 lg:p-6 rounded-2xl border border-gray-200 dark:border-shark-800 shadow-sm flex flex-col justify-between">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">{label}</p>
+                <div className="flex items-end justify-between">
+                    <h3 className={`text-2xl lg:text-3xl font-black tracking-tight tabular-nums ${color}`}>{value}</h3>
+                    {sub && <span className={`text-[10px] font-bold pb-1 ${subColor}`}>{sub}</span>}
+                </div>
+            </div>
+        );
+
+        const SkeletonCard = () => (
+            <div className="bg-white dark:bg-darkSurface p-5 lg:p-6 rounded-2xl border border-gray-200 dark:border-shark-800 shadow-sm flex flex-col justify-between h-[104px] lg:h-[116px]">
+                <div className="w-24 h-3 bg-gray-200 dark:bg-shark-800 animate-pulse rounded"></div>
+                <div className="w-3/4 h-8 bg-gray-200 dark:bg-shark-800 animate-pulse rounded mt-auto"></div>
+            </div>
+        );
+
+        const LegendItem = ({ color, label, value, loading }) => (
+            <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center space-x-3">
+                    <div className={`w-3 h-3 rounded-full ${color}`}></div>
+                    <span className="text-slate-600 dark:text-slate-300">{label}</span>
+                </div>
+                {loading ? (
+                    <div className="w-8 h-4 bg-gray-200 dark:bg-shark-800 animate-pulse rounded"></div>
+                ) : (
+                    <span className="font-semibold tabular-nums">{value}</span>
+                )}
+            </div>
+        );
+
+        const TableRowSkeleton = ({ density }) => {
+            const py = density === 'standard' ? 'py-4' : 'py-2';
+            return (
+                <tr>
+                    <td className={`px-6 ${py}`}><div className={`h-4 bg-gray-200 dark:bg-shark-800 animate-pulse rounded w-32 ${density === 'compact' && 'h-3'}`}></div></td>
+                    <td className={`px-6 ${py}`}><div className={`h-4 bg-gray-200 dark:bg-shark-800 animate-pulse rounded w-20 ${density === 'compact' && 'h-3'}`}></div></td>
+                    <td className={`px-6 ${py}`}><div className={`h-4 bg-gray-200 dark:bg-shark-800 animate-pulse rounded w-24 ml-auto ${density === 'compact' && 'h-3'}`}></div></td>
+                    <td className={`px-6 ${py}`}><div className={`h-4 bg-gray-200 dark:bg-shark-800 animate-pulse rounded w-12 ml-auto ${density === 'compact' && 'h-3'}`}></div></td>
+                    <td className={`px-6 ${py}`}><div className={`h-5 bg-gray-200 dark:bg-shark-800 animate-pulse rounded-full w-16 ${density === 'compact' && 'h-4'}`}></div></td>
+                    <td className={`px-6 ${py}`}></td>
+                </tr>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

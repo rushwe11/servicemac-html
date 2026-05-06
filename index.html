@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ServiceMac &#8212; Loan Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F9FAFB;
+  --sb-bg:rgba(255,255,255,0.8);
+  --sb-b:rgba(0,0,0,0.06);
+  --card:rgba(255,255,255,0.6);
+  --card-b:rgba(0,0,0,0.06);
+  --card-sh:0 1px 3px rgba(0,0,0,0.02),0 1px 2px rgba(0,0,0,0.01);
+  --sub:rgba(255,255,255,0.5);
+  --sub-b:rgba(0,0,0,0.05);
+  --sub-sh:0 1px 2px rgba(0,0,0,0.04);
+  --div:rgba(0,0,0,0.06);
+  --nh:rgba(0,0,0,0.05);
+  --na:rgba(0,0,0,0.05);
+  --t1:#111827;--t2:#6B7280;--t3:#9CA3AF;
+  --gbg:rgba(255,255,255,0.6);--gb:rgba(0,0,0,0.1);
+  --glow:radial-gradient(circle,rgba(59,130,246,0.15) 0%,rgba(0,0,0,0) 70%);
+  --selbg:#ffffff;--selsh:0 2px 8px rgba(0,0,0,0.08);
+  --sc:rgba(156,163,175,0.4);
+}
+[data-theme="dark"]{
+  --bg:#0A0A0A;
+  --sb-bg:rgba(10,10,10,0.7);--sb-b:rgba(255,255,255,0.08);
+  --card:rgba(20,20,20,0.55);--card-b:rgba(255,255,255,0.08);
+  --card-sh:0 4px 12px rgba(0,0,0,0.2);
+  --sub:#151515;--sub-b:rgba(255,255,255,0.05);--sub-sh:none;
+  --div:rgba(255,255,255,0.08);
+  --nh:rgba(255,255,255,0.05);--na:rgba(255,255,255,0.1);
+  --t1:#F9FAFB;--t2:#9CA3AF;--t3:#6B7280;
+  --gbg:rgba(255,255,255,0.05);--gb:rgba(255,255,255,0.1);
+  --glow:radial-gradient(circle,rgba(99,102,241,0.05) 0%,rgba(0,0,0,0) 70%);
+  --selbg:#222;--selsh:0 2px 8px rgba(0,0,0,0.3);
+  --sc:rgba(156,163,175,0.2);
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;font-size:14px;background:var(--bg);color:var(--t1);transition:background 200ms cubic-bezier(.2,.8,.2,1),color 200ms cubic-bezier(.2,.8,.2,1)}
+.glow{position:fixed;top:-10%;right:-10%;width:50vw;height:50vw;background:var(--glow);filter:blur(60px);pointer-events:none;z-index:-1}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sc);border-radius:4px}
+.shell{display:flex;height:100vh;overflow:hidden}
+.sb{width:256px;flex-shrink:0;display:flex;flex-direction:column;background:var(--sb-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--sb-b);z-index:20;transition:background 200ms cubic-bezier(.2,.8,.2,1)}
+.sb-logo{height:64px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--div);flex-shrink:0}
+.sb-icon{width:30px;height:30px;border-radius:8px;background:#2563EB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-icon svg{width:17px;height:17px;fill:white}
+.sb-wm{font-size:15px;font-weight:700;letter-spacing:-0.025em;color:var(--t1)}
+.sb-wm span{color:#2563EB}
+.sb-nav{flex:1;overflow-y:auto;padding:24px 12px}
+.nl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3);padding:0 4px;margin-bottom:6px;display:block}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background 200ms cubic-bezier(.2,.8,.2,1);color:var(--t2);font-size:14px;font-weight:400;margin-bottom:2px;text-decoration:none}
+.ni:hover{background:var(--nh);color:var(--t1)}
+.ni.active{background:var(--na);font-weight:500;color:var(--t1)}
+.ni svg{width:16px;height:16px;flex-shrink:0;opacity:.55}
+.ni.active svg{opacity:1}
+.ng{height:20px}
+.sb-user{border-top:1px solid var(--div);padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.av{width:32px;height:32px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.un{font-size:13px;font-weight:500;color:var(--t1)}
+.ur{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3)}
+.ws{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.tb{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--sb-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--div);z-index:10;transition:background 200ms cubic-bezier(.2,.8,.2,1)}
+.tb-title{font-size:24px;font-weight:600;letter-spacing:-0.025em;line-height:1.2;color:var(--t1)}
+.tb-sub{font-size:12px;font-family:monospace;color:var(--t3);margin-top:2px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:background 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms cubic-bezier(.2,.8,.2,1);font-family:'Inter',sans-serif}
+.bp{background:#2563EB;color:white;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.bp:hover{background:#3B82F6;box-shadow:0 4px 16px rgba(37,99,235,.25)}
+[data-theme="dark"] .bp{box-shadow:0 2px 12px rgba(37,99,235,.2)}
+.bg2{background:var(--gbg);color:var(--t1);border:1px solid var(--gb);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bg2:hover{background:var(--nh)}
+.mc{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:20px 24px;gap:16px}
+.kr{display:flex;gap:12px;flex-shrink:0}
+.kt{flex:1;border-radius:12px;padding:16px 20px;background:var(--card);backdrop-filter:blur(24px) saturate(120%);-webkit-backdrop-filter:blur(24px) saturate(120%);border:1px solid var(--card-b);box-shadow:var(--card-sh)}
+[data-theme="dark"] .kt{box-shadow:var(--card-sh),inset 0 1px 0 rgba(255,255,255,.04)}
+.kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3);margin-bottom:8px}
+.kv{font-size:22px;font-weight:700;letter-spacing:-0.025em;font-variant-numeric:tabular-nums;color:var(--t1)}
+.ks{font-size:12px;font-family:monospace;color:var(--t3);margin-top:4px}
+.md{display:flex;gap:16px;flex:1;overflow:hidden}
+.gc{background:var(--card);backdrop-filter:blur(24px) saturate(120%);-webkit-backdrop-filter:blur(24px) saturate(120%);border:1px solid var(--card-b);box-shadow:var(--card-sh);border-radius:12px}
+[data-theme="dark"] .gc{box-shadow:var(--card-sh),inset 0 1px 0 rgba(255,255,255,.04)}
+.mp{width:35%;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:14px 16px;border-bottom:1px solid var(--div);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.pht{font-size:13px;font-weight:600;color:var(--t1)}
+.phc{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3)}
+.ll{flex:1;overflow-y:auto;padding:8px}
+.li{padding:12px;border-radius:8px;cursor:pointer;margin-bottom:4px;transition:background 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms cubic-bezier(.2,.8,.2,1)}
+.li:hover{background:var(--nh)}
+.li.sel{background:var(--selbg);box-shadow:var(--selsh)}
+.r1{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.lid{font-size:12px;font-family:monospace;color:var(--t2)}
+.dw{display:flex;align-items:center;gap:5px}
+.sd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sd.g{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.sd.a{background:#FBBF24;box-shadow:0 0 0 3px rgba(251,191,36,.2)}
+.sd.r{background:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+.sdl{font-size:11px;font-weight:500;color:var(--t2)}
+.r2{display:flex;align-items:baseline;justify-content:space-between}
+.lb{font-size:14px;font-weight:500;color:var(--t1)}
+.la{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--t1)}
+.r3{margin-top:3px;font-size:11px;font-family:monospace;color:var(--t3)}
+.dp{flex:1;display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateX(10px);transition:opacity 400ms cubic-bezier(.2,.8,.2,1),transform 400ms cubic-bezier(.2,.8,.2,1)}
+.dp.vis{opacity:1;transform:translateX(0)}
+.de{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--t3)}
+.de svg{opacity:.2}
+.de p{font-size:13px}
+.dh{padding:16px 20px;border-bottom:1px solid var(--div);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.did{font-size:12px;font-family:monospace;color:var(--t3);margin-bottom:4px}
+.dbn{font-size:20px;font-weight:700;letter-spacing:-0.025em;color:var(--t1)}
+.dpa{font-size:12px;font-family:monospace;color:var(--t2);margin-top:3px}
+.dac{display:flex;gap:8px;align-items:flex-start;padding-top:4px}
+.db{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3);margin-bottom:10px}
+.sr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.st{font-size:13px;font-weight:500;color:var(--t1)}
+.sn{font-size:11px;font-family:monospace;color:var(--t3)}
+.pt{height:4px;background:var(--sub-b);border-radius:4px;overflow:hidden}
+.pf{height:100%;background:#2563EB;border-radius:4px;transition:width 400ms cubic-bezier(.2,.8,.2,1)}
+.pl{display:flex;justify-content:space-between;font-size:11px;font-family:monospace;color:var(--t3);margin-top:6px}
+.dg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dc{background:var(--sub);border:1px solid var(--sub-b);box-shadow:var(--sub-sh);border-radius:8px;padding:12px 14px}
+.dcl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--t3);margin-bottom:6px}
+.dcv{font-size:14px;font-weight:500;color:var(--t1);font-variant-numeric:tabular-nums}
+.dcv.m{font-family:monospace;font-size:13px}
+.tr{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--sub);border:1px solid var(--sub-b);border-radius:8px;margin-bottom:6px}
+.td{font-size:12px;font-family:monospace;color:var(--t3);width:90px;flex-shrink:0}
+.tdesc{flex:1;font-size:13px;color:var(--t1)}
+.ta{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--t1)}
+.sun{display:none}.moon{display:none}
+[data-theme="light"] .sun{display:inline}
+[data-theme="dark"] .moon{display:inline}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-icon"><svg viewBox="0 0 20 20"><path d="M10 2L2 7v2h1v9h14V9h1V7L10 2zm0 2.2L16 8H4l6-3.8zM8 10h4v7H8v-7zm-3 0h2v7H5v-7zm10 0v7h-2v-7h2z"/></svg></div>
+    <span class="sb-wm">Service<span>Mac</span></span>
+  </div>
+  <nav class="sb-nav">
+    <span class="nl">Servicing</span>
+    <a class="ni active" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 0h5v5H9V9z"/></svg>Loan Management</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.5h-1.5v-5h1.5v5zm0-6.5h-1.5V3.5h1.5V5z"/></svg>Payment Processing</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3h14v1.5H1V3zm2 3h10v1.5H3V6zm2 3h6v1.5H5V9zm-2 3h10v1.5H3V12z"/></svg>Escrow Accounts</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 12.5A5.5 5.5 0 118 2.5a5.5 5.5 0 010 11zM7.25 5v5.5l4.5 2.25-.75 1.25-5.25-2.75V5h1.5z"/></svg>Loss Mitigation</a>
+    <div class="ng"></div>
+    <span class="nl">Reporting</span>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V6H1v6zm4 0h2V3H5v9zm4 0h2V8H9v4zm4 0h2V1h-2v11z"/></svg>Analytics</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 2H2a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1V3a1 1 0 00-1-1zM3 12V4h10v8H3z"/></svg>Investor Reporting</a>
+    <div class="ng"></div>
+    <span class="nl">System</span>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm0 14.5A6.5 6.5 0 118 1.5a6.5 6.5 0 010 13zM7.25 6h1.5v5h-1.5V6zm0-2.5h1.5V5h-1.5V3.5z"/></svg>Compliance &amp; Audit</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a6 6 0 100 12A6 6 0 008 2zm.75 9h-1.5V7h1.5v4zm0-5.5h-1.5V4h1.5v1.5z"/></svg>Settings</a>
+  </nav>
+  <div class="sb-user">
+    <div class="av">MR</div>
+    <div><div class="un">Marcus Rivera</div><div class="ur">Sr. Loan Analyst</div></div>
+  </div>
+</aside>
+<div class="ws">
+  <header class="tb">
+    <div>
+      <div class="tb-title">Loan Management</div>
+      <div class="tb-sub">SVC-LOAN-MGMT &middot; As of <span id="ts"></span></div>
+    </div>
+    <div class="tb-r">
+      <button class="btn bg2" onclick="toggleTheme()"><span class="sun">&#9728; Light</span><span class="moon">&#9790; Dark</span></button>
+      <button class="btn bg2">&#8595; Export</button>
+      <button class="btn bp">+ New Loan</button>
+    </div>
+  </header>
+  <div class="mc">
+    <div class="kr">
+      <div class="kt"><div class="kl">Active Portfolio</div><div class="kv">$4.82B</div><div class="ks">2,341 loans &middot; UPB</div></div>
+      <div class="kt"><div class="kl">30-Day Delinquency</div><div class="kv">1.4%</div><div class="ks">33 loans &middot; est. $67.2M</div></div>
+      <div class="kt"><div class="kl">Weighted Avg. Coupon</div><div class="kv">6.87%</div><div class="ks">WAC &middot; all product types</div></div>
+      <div class="kt"><div class="kl">Payoffs MTD</div><div class="kv">$128.3M</div><div class="ks">41 loans &middot; May 2026</div></div>
+    </div>
+    <div class="md">
+      <div class="mp gc">
+        <div class="ph"><span class="pht">Active Loans</span><span class="phc">2,341 records</span></div>
+        <div class="ll" id="ll"></div>
+      </div>
+      <div class="dp gc" id="dp">
+        <div class="de" id="de">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6" width="32" height="32" rx="4"/><line x1="14" y1="18" x2="30" y2="18"/><line x1="14" y1="24" x2="26" y2="24"/><line x1="14" y1="30" x2="22" y2="30"/></svg>
+          <p>Select a loan to view details</p>
+        </div>
+        <div id="dc" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+          <div class="dh">
+            <div>
+              <div class="did" id="d-id"></div>
+              <div class="dbn" id="d-bn"></div>
+              <div class="dpa" id="d-pa"></div>
+            </div>
+            <div class="dac">
+              <button class="btn bg2">Modify</button>
+              <button class="btn bg2">Forbearance</button>
+              <button class="btn bp">Record Payment</button>
+            </div>
+          </div>
+          <div class="db">
+            <div>
+              <div class="sl">Loan Status</div>
+              <div class="sr"><div class="sd" id="d-sd"></div><span class="st" id="d-st"></span><span class="sn" id="d-sn"></span></div>
+              <div class="pt"><div class="pf" id="d-pf"></div></div>
+              <div class="pl"><span id="d-pd"></span><span id="d-rm"></span></div>
+            </div>
+            <div>
+              <div class="sl">Loan Terms</div>
+              <div class="dg">
+                <div class="dc"><div class="dcl">Original Balance</div><div class="dcv" id="d-or"></div></div>
+                <div class="dc"><div class="dcl">Unpaid Balance (UPB)</div><div class="dcv" id="d-ub"></div></div>
+                <div class="dc"><div class="dcl">Monthly Payment</div><div class="dcv" id="d-mp"></div></div>
+                <div class="dc"><div class="dcl">Interest Rate</div><div class="dcv" id="d-ir"></div></div>
+                <div class="dc"><div class="dcl">Product Type</div><div class="dcv" id="d-pt"></div></div>
+                <div class="dc"><div class="dcl">LTV Ratio</div><div class="dcv" id="d-lv"></div></div>
+                <div class="dc"><div class="dcl">Origination Date</div><div class="dcv m" id="d-od"></div></div>
+                <div class="dc"><div class="dcl">Maturity Date</div><div class="dcv m" id="d-md"></div></div>
+                <div class="dc"><div class="dcl">Investor / GSE</div><div class="dcv" id="d-iv"></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="sl">Recent Activity</div>
+              <div id="d-tl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+function tick(){document.getElementById('ts').textContent=new Date().toISOString().replace(/\.\d{3}Z$/,'Z')}
+tick();setInterval(tick,1000);
+function toggleTheme(){var h=document.documentElement;h.setAttribute('data-theme',h.dataset.theme==='dark'?'light':'dark')}
+var loans=[
+{id:'LN-2024-00441',bn:'Patricia & James Holloway',pa:'1842 Sycamore Blvd, Austin TX 78701',or:'$842,500',ub:'$781,340',mp:'$4,812',ir:'6.125%',pt:'Conventional 30-Yr Fixed',lv:'74.2%',od:'2024-03-15',md:'2054-04-01',iv:'Freddie Mac',c:'g',sl:'Current',sn:'\u00b7 0 days past due',pct:7.3,pd:'$61,160 paid',rm:'$781,340 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$4,812.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$4,812.00'},{d:'2026-03-15',t:'Escrow analysis completed \u2014 surplus $214',a:'+$214.00'},{d:'2026-03-01',t:'Payment received \u2014 Mar installment',a:'$4,812.00'}]},
+{id:'LN-2021-08827',bn:'Derek S. Nguyen',pa:'503 Lakeview Dr, Denver CO 80203',or:'$525,000',ub:'$489,221',mp:'$3,147',ir:'3.250%',pt:'FHA 30-Yr Fixed',lv:'81.1%',od:'2021-07-22',md:'2051-08-01',iv:'Ginnie Mae',c:'a',sl:'In Review',sn:'\u00b7 Forbearance request pending',pct:6.8,pd:'$35,779 paid',rm:'$489,221 remaining',acts:[{d:'2026-04-28',t:'Forbearance application submitted',a:'\u2014'},{d:'2026-04-01',t:'Partial payment received',a:'$1,800.00'},{d:'2026-03-01',t:'Payment received \u2014 Mar installment',a:'$3,147.00'},{d:'2026-02-14',t:'Hardship declaration received via portal',a:'\u2014'}]},
+{id:'LN-2019-03155',bn:'Constance W. Abramowitz',pa:'29 Harbor Landing, Boston MA 02110',or:'$1,250,000',ub:'$1,092,740',mp:'$7,619',ir:'4.875%',pt:'Jumbo 30-Yr Fixed',lv:'62.8%',od:'2019-11-04',md:'2049-12-01',iv:'Portfolio \u2014 First National',c:'g',sl:'Current',sn:'\u00b7 0 days past due',pct:12.6,pd:'$157,260 paid',rm:'$1,092,740 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$7,619.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$7,619.00'},{d:'2026-01-08',t:'Annual escrow review \u2014 no change',a:'$0.00'},{d:'2025-11-04',t:'6-year anniversary \u2014 ARM review N/A',a:'\u2014'}]},
+{id:'LN-2023-11092',bn:'Raj & Priya Subramaniam',pa:'7741 Willowbrook Ct, Phoenix AZ 85004',or:'$395,000',ub:'$381,450',mp:'$2,590',ir:'7.500%',pt:'VA 30-Yr Fixed',lv:'96.5%',od:'2023-09-10',md:'2053-10-01',iv:'Ginnie Mae',c:'g',sl:'Current',sn:'\u00b7 0 days past due',pct:3.4,pd:'$13,550 paid',rm:'$381,450 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$2,590.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$2,590.00'},{d:'2026-02-15',t:'Property tax escrow disbursement',a:'-$3,180.00'},{d:'2026-02-01',t:'Homeowners insurance renewed',a:'\u2014'}]},
+{id:'LN-2020-04799',bn:'Thomas B. Eccles',pa:'418 Magnolia Ave, Nashville TN 37201',or:'$312,000',ub:'$258,900',mp:'$1,977',ir:'3.750%',pt:'Conventional 30-Yr Fixed',lv:'55.3%',od:'2020-02-28',md:'2050-03-01',iv:'Fannie Mae',c:'r',sl:'At Risk',sn:'\u00b7 62 days past due \u2014 foreclosure review initiated',pct:17,pd:'$53,100 paid',rm:'$258,900 remaining',acts:[{d:'2026-05-02',t:'Foreclosure referral sent to counsel',a:'\u2014'},{d:'2026-04-15',t:'Collections \u2014 no contact established',a:'\u2014'},{d:'2026-04-01',t:'Payment missed \u2014 April',a:'$0.00'},{d:'2026-03-01',t:'Payment missed \u2014 March',a:'$0.00'}]},
+{id:'LN-2022-07381',bn:'Simone C. Laurent',pa:'225 Oak Street, Chicago IL 60601',or:'$715,000',ub:'$683,112',mp:'$4,502',ir:'5.875%',pt:'Conventional 30-Yr Fixed',lv:'68.4%',od:'2022-05-18',md:'2052-06-01',iv:'Freddie Mac',c:'g',sl:'Current',sn:'\u00b7 0 days past due',pct:4.5,pd:'$31,888 paid',rm:'$683,112 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$4,502.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$4,502.00'},{d:'2026-02-10',t:'Homeowner insurance renewal confirmed',a:'\u2014'},{d:'2026-01-15',t:'Annual escrow review \u2014 shortage $88',a:'-$88.00'}]},
+{id:'LN-2018-00112',bn:'Robert & Margaret Kellner',pa:'5 Chestnut Hill Rd, Hartford CT 06103',or:'$280,000',ub:'$189,450',mp:'$1,642',ir:'4.250%',pt:'FHA 30-Yr Fixed',lv:'42.1%',od:'2018-01-12',md:'2048-02-01',iv:'Ginnie Mae',c:'g',sl:'Current',sn:'\u00b7 MIP cancellation eligible Q3 2026',pct:32.3,pd:'$90,550 paid',rm:'$189,450 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$1,642.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$1,642.00'},{d:'2026-03-28',t:'MIP cancellation eligibility flagged',a:'\u2014'},{d:'2026-03-01',t:'Payment received \u2014 Mar installment',a:'$1,642.00'}]},
+{id:'LN-2025-00038',bn:'Angela T. Morrison',pa:'88 Ridgecrest Way, Seattle WA 98101',or:'$960,000',ub:'$954,500',mp:'$6,221',ir:'7.250%',pt:'Conventional 30-Yr Fixed',lv:'80.0%',od:'2025-01-08',md:'2055-02-01',iv:'Fannie Mae',c:'g',sl:'Current',sn:'\u00b7 0 days past due',pct:0.6,pd:'$5,500 paid',rm:'$954,500 remaining',acts:[{d:'2026-05-01',t:'Payment received \u2014 May installment',a:'$6,221.00'},{d:'2026-04-01',t:'Payment received \u2014 Apr installment',a:'$6,221.00'},{d:'2026-01-08',t:'First anniversary \u2014 no issues',a:'\u2014'},{d:'2025-02-01',t:'First payment received',a:'$6,221.00'}]}
+];
+var sel=null;
+function renderList(){
+  var el=document.getElementById('ll');
+  el.innerHTML=loans.map(function(l,i){
+    return '<div class="li'+(sel===i?' sel':'')+'" onclick="pick('+i+')">'
+      +'<div class="r1"><span class="lid">'+l.id+'</span>'
+      +'<div class="dw"><div class="sd '+l.c+'"></div><span class="sdl">'+l.sl+'</span></div></div>'
+      +'<div class="r2"><span class="lb">'+l.bn.split(' & ')[0]+'</span><span class="la">'+l.or+'</span></div>'
+      +'<div class="r3">'+l.pa+'</div></div>';
+  }).join('');
+}
+function pick(i){
+  sel=i; renderList();
+  var l=loans[i], dp=document.getElementById('dp');
+  dp.classList.remove('vis');
+  document.getElementById('d-id').textContent=l.id;
+  document.getElementById('d-bn').textContent=l.bn;
+  document.getElementById('d-pa').textContent=l.pa;
+  document.getElementById('d-sd').className='sd '+l.c;
+  document.getElementById('d-st').textContent=l.sl;
+  document.getElementById('d-sn').textContent=l.sn;
+  document.getElementById('d-pf').style.width=l.pct+'%';
+  document.getElementById('d-pd').textContent=l.pd;
+  document.getElementById('d-rm').textContent=l.rm;
+  document.getElementById('d-or').textContent=l.or;
+  document.getElementById('d-ub').textContent=l.ub;
+  document.getElementById('d-mp').textContent=l.mp;
+  document.getElementById('d-ir').textContent=l.ir;
+  document.getElementById('d-pt').textContent=l.pt;
+  document.getElementById('d-lv').textContent=l.lv;
+  document.getElementById('d-od').textContent=l.od;
+  document.getElementById('d-md').textContent=l.md;
+  document.getElementById('d-iv').textContent=l.iv;
+  document.getElementById('d-tl').innerHTML=l.acts.map(function(a){
+    return '<div class="tr"><span class="td">'+a.d+'</span><span class="tdesc">'+a.t+'</span><span class="ta">'+a.a+'</span></div>';
+  }).join('');
+  document.getElementById('de').style.display='none';
+  document.getElementById('dc').style.display='flex';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){dp.classList.add('vis')})});
+}
+renderList();
+</script>
+</body>
+</html>
